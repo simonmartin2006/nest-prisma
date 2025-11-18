@@ -1,42 +1,29 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { PrismaService } from '../prisma.service';
 import { CreateServerDto } from './dto/create-server.dto';
-import { UpdateServerDto } from './dto/update-server.dto';
-
 
 @Injectable()
 export class ServersService {
-  constructor(private readonly db: PrismaService) {}
-  
-    create(createServerDto: CreateServerDto) {
-      return this.db.servers.create({
-        data: createServerDto
-      })
-    }
-  
-    findAll() {
-      return this.db.servers.findMany();
-    }
-  
-    findOne(id: number) {
-      return this.db.user.findUnique({
-        where: {
-          id: id
-        }
-      })
-    }
-  
-    update(id: number, updateMyuserDto: UpdateMyuserDto) {
-      return this.db.user.update({
-        where: { id },
-        data: updateMyuserDto
-      })
-    }
-  
-    remove(id: number) {
-      return this.db.user.delete({
-        where: {
-          id
-        }
-      })
-    }
+  constructor(private prisma: PrismaService) {}
+
+  findAll() {
+    return this.prisma.server.findMany();
   }
+
+  async findOne(id: number) {
+    const server = await this.prisma.server.findUnique({ where: { id } });
+
+    if (!server) throw new NotFoundException('Server not found');
+
+    return server;
+  }
+
+  create(data: CreateServerDto) {
+    return this.prisma.server.create({ data });
+  }
+
+  async remove(id: number) {
+    await this.findOne(id); // dobja a 404-et, ha nem létezik
+    return this.prisma.server.delete({ where: { id } });
+  }
+}

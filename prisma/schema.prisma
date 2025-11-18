@@ -28,5 +28,5 @@ model Server {
   MAC String @unique
   Memoria Int
   Tarkapacitas Int
-  Nicknév String?
+  Nickname String?
 }
